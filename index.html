@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matchday Hub</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Arial, sans-serif; background:#f5f6f8; color:#1a1a1a; }
+  .wrap { max-width:900px; margin:0 auto; padding:0 16px 24px; }
+  nav { display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid #ddd; }
+  .logo { font-weight:bold; font-size:18px; }
+  nav span { margin-left:16px; font-size:14px; color:#555; }
+  .hero { background:#e8eaee; border-radius:12px; padding:28px 16px; margin:16px 0; text-align:center; }
+  .hero h1 { margin:0 0 6px; font-size:22px; }
+  .hero p { margin:0; color:#555; font-size:14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+  .card { border-radius:12px; padding:16px; text-align:center; background:#fff; border:1px solid #ddd; }
+  .crest { width:64px; height:64px; border-radius:50%; margin:0 auto 10px; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:15px; color:#fff; border:3px solid rgba(0,0,0,.15); }
+  .card h3 { margin:0 0 10px; font-size:15px; }
+  button { cursor:pointer; border:1px solid #bbb; background:#fff; border-radius:8px; padding:8px 14px; font-size:14px; }
+  button:hover { background:#eee; }
+  .card button { width:100%; }
+  .news { margin-top:24px; }
+  .news-item { background:#fff; border:1px solid #ddd; border-radius:12px; padding:14px; margin-bottom:8px; }
+  .news-item h4 { margin:0 0 4px; font-size:14px; }
+  .news-item p { margin:0; font-size:13px; color:#555; }
+  footer { text-align:center; font-size:12px; color:#888; border-top:1px solid #ddd; padding-top:12px; margin-top:24px; }
+  #club-view { display:none; }
+  .club-head { display:flex; align-items:center; gap:12px; margin:16px 0; }
+  .club-head .crest { width:48px; height:48px; margin:0; font-size:13px; }
+  .club-head h2 { margin:0; }
+  .players { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:10px; }
+  .player { background:#fff; border:1px solid #ddd; border-radius:12px; padding:12px; }
+  .player .top { display:flex; justify-content:space-between; color:#777; margin-bottom:4px; }
+  .player .num { font-size:20px; font-weight:bold; }
+  .player .name { font-size:14px; font-weight:bold; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div id="home-view">
+  <nav>
+    <div class="logo">&#9917; Matchday Hub</div>
+    <div><span>Fixtures</span><span>Tables</span><span>News</span></div>
+  </nav>
+  <div class="hero">
+    <h1>Six clubs, one season</h1>
+    <p>Tap a club to explore the current squad</p>
+  </div>
+  <div class="grid" id="club-grid"></div>
+  <div class="news">
+    <h3>Latest news</h3>
+    <div class="news-item"><h4>Transfer window shake-up expected this month</h4><p>Clubs across the league are preparing squad moves ahead of the deadline.</p></div>
+    <div class="news-item"><h4>Midweek fixtures confirmed by the league</h4><p>Broadcast schedule released for the upcoming round of matches.</p></div>
+  </div>
+  <footer>Matchday Hub - fan-made site</footer>
+</div>
+
+<div id="club-view">
+  <button id="back-btn" style="margin-top:16px">&larr; Back to clubs</button>
+  <div class="club-head" id="club-head"></div>
+  <div class="players" id="players"></div>
+</div>
+
+</div>
+
+<script>
+// To change a club: edit its name, color, short code or players below.
+// To use a real logo image, put the file next to index.html and set logo:'arsenal.png'.
+const clubs = [
+  { id:'arsenal',   name:'Arsenal',           color:'#d81f26', short:'ARS', logo:'' },
+  { id:'united',    name:'Manchester United', color:'#c8102e', short:'MUN', logo:'' },
+  { id:'chelsea',   name:'Chelsea',           color:'#034694', short:'CHE', logo:'' },
+  { id:'spurs',     name:'Tottenham',         color:'#132257', short:'TOT', logo:'' },
+  { id:'city',      name:'Manchester City',   color:'#6cabdd', short:'MCI', logo:'' },
+  { id:'liverpool', name:'Liverpool',         color:'#c8102e', short:'LIV', logo:'' }
+];
+
+// [name, position, shirt number]
+const squads = {
+  arsenal: [['David Raya','GK',1],['Ben White','DF',4],['William Saliba','DF',2],['Gabriel Magalhaes','DF',6],['Riccardo Calafiori','DF',33],['Declan Rice','MF',41],['Martin Odegaard','MF',8],['Mikel Merino','MF',23],['Bukayo Saka','FW',7],['Gabriel Martinelli','FW',11],['Kai Havertz','FW',29]],
+  united: [['Andre Onana','GK',24],['Diogo Dalot','DF',20],['Lisandro Martinez','DF',6],['Matthijs de Ligt','DF',4],['Noussair Mazraoui','DF',3],['Casemiro','MF',18],['Bruno Fernandes','MF',8],['Kobbie Mainoo','MF',37],['Alejandro Garnacho','FW',17],['Marcus Rashford','FW',10],['Rasmus Hojlund','FW',9]],
+  chelsea: [['Robert Sanchez','GK',1],['Reece James','DF',24],['Levi Colwill','DF',6],['Wesley Fofana','DF',33],['Marc Cucurella','DF',3],['Moises Caicedo','MF',25],['Enzo Fernandez','MF',8],['Cole Palmer','MF',20],['Noni Madueke','FW',11],['Nicolas Jackson','FW',15],['Christopher Nkunku','FW',18]],
+  spurs: [['Guglielmo Vicario','GK',1],['Pedro Porro','DF',23],['Cristian Romero','DF',17],['Micky van de Ven','DF',37],['Destiny Udogie','DF',13],['Yves Bissouma','MF',8],['James Maddison','MF',10],['Pape Matar Sarr','MF',29],['Son Heung-min','FW',7],['Dejan Kulusevski','FW',21],['Brennan Johnson','FW',22]],
+  city: [['Ederson','GK',31],['Kyle Walker','DF',2],['Ruben Dias','DF',3],['Josko Gvardiol','DF',24],['Manuel Akanji','DF',25],['Rodri','MF',16],['Kevin De Bruyne','MF',17],['Bernardo Silva','MF',20],['Phil Foden','FW',47],['Erling Haaland','FW',9],['Jeremy Doku','FW',11]],
+  liverpool: [['Alisson Becker','GK',1],['Trent Alexander-Arnold','DF',66],['Virgil van Dijk','DF',4],['Ibrahima Konate','DF',5],['Andrew Robertson','DF',26],['Alexis Mac Allister','MF',10],['Dominik Szoboszlai','MF',8],['Ryan Gravenberch','MF',38],['Mohamed Salah','FW',11],['Luis Diaz','FW',7],['Darwin Nunez','FW',9]]
+};
+
+function crestHTML(c) {
+  if (c.logo) return '<img src="' + c.logo + '" alt="' + c.name + '" style="width:100%;height:100%;object-fit:contain">';
+  return c.short;
+}
+
+const grid = document.getElementById('club-grid');
+clubs.forEach(function (c) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML =
+    '<div class="crest" style="background:' + (c.logo ? 'transparent' : c.color) + '">' + crestHTML(c) + '</div>' +
+    '<h3>' + c.name + '</h3>' +
+    '<button data-club="' + c.id + '">View club</button>';
+  grid.appendChild(card);
+});
+
+const home = document.getElementById('home-view');
+const view = document.getElementById('club-view');
+
+function openClub(id) {
+  const c = clubs.find(function (x) { return x.id === id; });
+  document.getElementById('club-head').innerHTML =
+    '<div class="crest" style="background:' + (c.logo ? 'transparent' : c.color) + '">' + crestHTML(c) + '</div><h2>' + c.name + '</h2>';
+  const box = document.getElementById('players');
+  box.innerHTML = '';
+  squads[id].forEach(function (p) {
+    const d = document.createElement('div');
+    d.className = 'player';
+    d.innerHTML = '<div class="top"><span class="num">' + p[2] + '</span><span>' + p[1] + '</span></div><div class="name">' + p[0] + '</div>';
+    box.appendChild(d);
+  });
+  home.style.display = 'none';
+  view.style.display = 'block';
+  window.scrollTo(0, 0);
+}
+
+grid.addEventListener('click', function (e) {
+  const b = e.target.closest('button');
+  if (b) openClub(b.dataset.club);
+});
+
+document.getElementById('back-btn').addEventListener('click', function () {
+  view.style.display = 'none';
+  home.style.display = 'block';
+});
+</script>
+</body>
+</html>
